@@ -1,0 +1,24 @@
+# Root ignore file
+node_modules/
+*.log
+*.rdb
+logs/
+.DS_Store
+
+# Build artifacts
+dist/
+coverage/
+
+# Environment files
+.env
+*.env
+!.env.example
+web/.env
+
+.vscode/
+semakin_6502.sql
+seg.txt
+patch.diff
+
+# Ignore build artifacts
+backups/

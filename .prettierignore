@@ -1,0 +1,19 @@
+# Node & build outputs
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+**/coverage/
+
+# VCS & environment
+.git/
+.env
+.env.*
+
+# Generated or large files
+*.log
+*.lock
+*.rdb
+*.sql
+tls/

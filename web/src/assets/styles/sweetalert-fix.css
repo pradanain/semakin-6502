@@ -1,0 +1,16 @@
+.swal2-popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.swal2-actions {
+  width: 100%;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.swal2-styled.swal2-cancel {
+  color: #111827 !important;
+}
+.dark .swal2-styled.swal2-cancel {
+  color: #f9fafb !important;
+}

@@ -1,0 +1,94 @@
+services:
+  mysql:
+    image: mysql:8.4
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_HOST: ${MYSQL_ROOT_HOST}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ALLOW_EMPTY_PASSWORD: ${MYSQL_ALLOW_EMPTY_PASSWORD}
+      MYSQL_APP_USER: ${MYSQL_APP_USER:?MYSQL_APP_USER is required}
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD:?MYSQL_APP_PASSWORD is required}
+      MYSQL_MIGRATION_USER: ${MYSQL_MIGRATION_USER:?MYSQL_MIGRATION_USER is required}
+      MYSQL_MIGRATION_PASSWORD: ${MYSQL_MIGRATION_PASSWORD:?MYSQL_MIGRATION_PASSWORD is required}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/10-create-app-user.sh:/docker-entrypoint-initdb.d/10-create-app-user.sh:ro
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    image: ${REGISTRY_USERNAME}/semakin6502-backend:latest
+    environment:
+      DATABASE_HOST: mysql
+      DATABASE_PORT: 3306
+      DATABASE_USER: ${MYSQL_APP_USER:?MYSQL_APP_USER is required}
+      DATABASE_PASSWORD: ${MYSQL_APP_PASSWORD:?MYSQL_APP_PASSWORD is required}
+      DATABASE_NAME: ${MYSQL_DATABASE}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must use the runtime application user}
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: ${PORT}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+      THROTTLE_TTL: ${THROTTLE_TTL}
+      THROTTLE_LIMIT: ${THROTTLE_LIMIT}
+      FONNTE_TOKEN: ${FONNTE_TOKEN}
+      WHATSAPP_API_URL: ${WHATSAPP_API_URL}
+      WEB_URL: ${WEB_URL:-}
+      REDIS_URL: redis://redis:6379
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+    ports:
+      - '${BACKEND_PORT:-3002}:3000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    image: ${REGISTRY_USERNAME}/semakin6502-frontend:latest
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      - BACKEND_PORT=${BACKEND_PORT:-3002}
+      - VITE_API_URL=${VITE_API_URL:-https://semakin.databenuanta.id/api}
+    volumes:
+      - ${SSL_CERTIFICATE:?SSL_CERTIFICATE must point to the TLS certificate}:/etc/nginx/certs/tls.crt:ro
+      - ${SSL_CERTIFICATE_KEY:?SSL_CERTIFICATE_KEY must point to the TLS private key}:/etc/nginx/certs/tls.key:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8080/healthz']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  mysql-data:

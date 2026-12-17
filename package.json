@@ -1,0 +1,47 @@
+{
+  "name": "semakin",
+  "private": true,
+  "engines": {
+    "node": ">=24.15.0",
+    "npm": ">=11.0.0"
+  },
+  "workspaces": [
+    "api",
+    "web"
+  ],
+  "scripts": {
+    "lint": "npm run -w api lint && npm run -w web lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky install",
+    "dev": "npm run -w api start:dev & npm run -w web dev"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "eslint": "^9.29.0",
+    "husky": "^9.1.6",
+    "lint-staged": "^15.2.10"
+  },
+  "overrides": {
+    "brace-expansion@1": "1.1.18",
+    "brace-expansion@2": "2.1.4",
+    "deepmerge-ts": "8.0.0",
+    "minimatch@3": "3.1.4",
+    "minimatch@5": "5.1.8",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "tmp": "0.2.7",
+    "validator": "13.15.35"
+  },
+  "lint-staged": {
+    "web/**/*.{js,jsx}": [
+      "eslint --fix --config web/eslint.config.js"
+    ],
+    "api/**/*.{ts,tsx}": [
+      "eslint --fix --config api/eslint.config.js"
+    ],
+    "**/*.{js,jsx,ts,tsx,css,md,json}": [
+      "prettier --write"
+    ]
+  }
+}

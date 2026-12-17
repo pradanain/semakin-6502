@@ -1,0 +1,10 @@
+node_modules
+
+# Build artifacts
+dist/
+coverage/
+
+# Environment files
+.env
+*.env
+!.env.example

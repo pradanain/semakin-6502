@@ -1,0 +1,86 @@
+:root {
+  --table-bg: #111827;
+  --text-color: #f3f4f6;
+  --th-bg: #1f2937;
+  --th-color: #d1d5db;
+  --td-color: #d1d5db;
+  --border-color: #4b5563;
+  --row-alt-bg: #1f2937;
+  --row-hover-bg: #374151;
+}
+
+:global(.light) {
+  --table-bg: #ffffff;
+  --text-color: #111827;
+  --th-bg: #f3f4f6;
+  --th-color: #111827;
+  --td-color: #374151;
+  --border-color: #e5e7eb;
+  --row-alt-bg: #f9fafb;
+  --row-hover-bg: #f3f4f6;
+}
+
+.wrapper {
+  border-radius: 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+  background-color: var(--table-bg);
+}
+
+.table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  color: var(--text-color);
+  background-color: var(--table-bg);
+}
+
+.headerRow,
+.table thead tr {
+  background-color: var(--th-bg);
+}
+
+.headerCell,
+.table th {
+  padding: 1rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--th-color);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.875rem;
+}
+
+.row,
+.table tbody tr {
+  text-align: center;
+  transition: background-color 0.2s ease;
+}
+
+.table tbody tr:nth-child(even) {
+  background-color: var(--row-alt-bg);
+}
+
+.table tbody tr:hover {
+  background-color: var(--row-hover-bg);
+}
+
+.cell,
+.table td {
+  padding: 0.75rem 1rem;
+  color: var(--td-color);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.875rem;
+  vertical-align: top;
+  word-wrap: break-word;
+}
+
+.truncateCell {
+  display: inline-block;
+  max-width: 20rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}

@@ -1,0 +1,157 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String             @id
+  nama             String
+  username         String             @unique
+  email            String             @unique
+  password         String
+  phone            String?
+  tokenVersion     Int                @default(0)
+  members          Member[]
+  penugasan        Penugasan[]        @relation("PenugasanUser")
+  createdPenugasan Penugasan[]        @relation("PenugasanCreator")
+  laporan          LaporanHarian[]
+  tambahan         KegiatanTambahan[]
+  notifications    Notification[]
+  roles            UserRole[]
+}
+
+model Team {
+  id               String             @id
+  namaTim          String
+  members          Member[]
+  masterKegiatan   MasterKegiatan[]
+  kegiatanTambahan KegiatanTambahan[]
+
+  @@unique([namaTim], map: "Team_namaTim_key")
+}
+
+model Member {
+  id       String  @id
+  userId   String
+  teamId   String
+  isLeader Boolean
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team     Team    @relation(fields: [teamId], references: [id])
+
+  @@unique([userId, teamId])
+  @@index([teamId, isLeader, userId])
+}
+
+model MasterKegiatan {
+  id               String             @id
+  teamId           String
+  namaKegiatan     String
+  deskripsi        String?            @db.Text
+  team             Team               @relation(fields: [teamId], references: [id])
+  penugasan        Penugasan[]
+  kegiatanTambahan KegiatanTambahan[]
+}
+
+model Penugasan {
+  id              String          @id
+  kegiatanId      String
+  pegawaiId       String
+  creatorId       String?
+  minggu          Int
+  bulan           String
+  tahun           Int
+  deskripsi       String?         @db.Text
+  status          String          @default("Belum")
+  progressPercent Int             @default(0)
+  progressNote    String?         @db.Text
+  kegiatan        MasterKegiatan  @relation(fields: [kegiatanId], references: [id], onDelete: Cascade)
+  pegawai         User            @relation(name: "PenugasanUser", fields: [pegawaiId], references: [id], onDelete: Cascade)
+  creator         User?           @relation(name: "PenugasanCreator", fields: [creatorId], references: [id], onDelete: SetNull)
+  laporan         LaporanHarian[]
+
+  @@index([tahun, bulan, minggu])
+  @@index([pegawaiId, tahun, bulan])
+  @@index([kegiatanId])
+}
+
+model LaporanHarian {
+  id                String            @id
+  penugasanId       String?
+  tambahanId        String?
+  tanggal           DateTime
+  createdAt         DateTime          @default(now())
+  status            String
+  capaianKegiatan   String            @db.Text
+  deskripsi         String?           @db.Text
+  buktiLink         String?
+  catatan           String?           @db.Text
+  progressPenugasan Int?
+  pegawaiId         String
+  penugasan         Penugasan?        @relation(fields: [penugasanId], references: [id], onDelete: Cascade)
+  tambahan          KegiatanTambahan? @relation(fields: [tambahanId], references: [id])
+  pegawai           User              @relation(fields: [pegawaiId], references: [id], onDelete: Cascade)
+
+  @@index([tanggal, pegawaiId])
+  @@index([pegawaiId, tanggal])
+  @@index([penugasanId])
+  @@index([tambahanId])
+}
+
+model KegiatanTambahan {
+  id                  String          @id
+  nama                String
+  tanggal             DateTime
+  status              String
+  capaianKegiatan     String          @db.Text
+  buktiLink           String?
+  deskripsi           String?         @db.Text
+  tanggalSelesai      DateTime?
+  tanggalSelesaiAkhir DateTime?
+  userId              String
+  kegiatanId          String
+  teamId              String
+  progressPercent     Int?
+  progressNote        String?         @db.Text
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kegiatan            MasterKegiatan  @relation(fields: [kegiatanId], references: [id], onDelete: Cascade)
+  team                Team            @relation(fields: [teamId], references: [id])
+  laporan             LaporanHarian[]
+
+  @@index([teamId, tanggal])
+  @@index([userId, tanggal])
+}
+
+model Role {
+  id    String     @id
+  name  String     @unique
+  users UserRole[]
+}
+
+model UserRole {
+  userId    String
+  roleId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model Notification {
+  id        String   @id
+  userId    String
+  text      String   @db.Text
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
